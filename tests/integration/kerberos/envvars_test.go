@@ -1,4 +1,4 @@
-//go:build integration
+//go:build integration && kerberos
 
 package kerberos_test
 

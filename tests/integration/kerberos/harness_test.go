@@ -1,49 +1,31 @@
-//go:build integration
+//go:build integration && kerberos
 
 package kerberos_test
 
 import (
-	"context"
 	"encoding/json"
 	"net"
 	"testing"
 	"time"
 
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
-	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
 	"github.com/stretchr/testify/require"
 
-	"github.com/grafana/grafana-mssql-datasource/pkg/mssql"
+	"github.com/grafana/grafana-mssql-datasource/tests/integration/internal/harness"
 )
 
 const labAddress = "sql.b.test:1433"
-
-type kerberosDS interface {
-	backend.CheckHealthHandler
-	backend.QueryDataHandler
-}
 
 func requireLab(t *testing.T) {
 	t.Helper()
 	conn, err := net.DialTimeout("tcp", labAddress, 5*time.Second)
 	if err != nil {
-		t.Fatalf("Kerberos lab not reachable at %s: %v\nRun the tests inside the lab with:\ndocker compose -f tests/integration/kerberos/compose.yaml --profile test run --rm test go test -tags integration ./tests/integration/...", labAddress, err)
+		t.Fatalf("Kerberos lab not reachable at %s: %v\nRun the tests inside the lab with:\ndocker compose -f tests/integration/kerberos/compose.yaml --profile test run --rm test go test -tags integration,kerberos ./tests/integration/kerberos/...", labAddress, err)
 	}
 	_ = conn.Close()
 }
 
-func grafanaCtx() context.Context {
-	cfg := backend.NewGrafanaCfg(map[string]string{
-		"GF_USER_FACING_DEFAULT_ERROR":             "please inspect Grafana server log for details",
-		"GF_SQL_ROW_LIMIT":                         "1000000",
-		"GF_SQL_MAX_OPEN_CONNS_DEFAULT":            "100",
-		"GF_SQL_MAX_IDLE_CONNS_DEFAULT":            "100",
-		"GF_SQL_MAX_CONN_LIFETIME_SECONDS_DEFAULT": "14400",
-	})
-	return backend.WithGrafanaConfig(context.Background(), cfg)
-}
-
-func newDS(t *testing.T, user, password string, jsonData map[string]any) kerberosDS {
+func newDS(t *testing.T, user, password string, jsonData map[string]any) harness.Datasource {
 	t.Helper()
 	requireLab(t)
 
@@ -63,27 +45,20 @@ func newDS(t *testing.T, user, password string, jsonData map[string]any) kerbero
 		settings.DecryptedSecureJSONData = map[string]string{"password": password}
 	}
 
-	instance, err := mssql.NewInstanceSettings(log.DefaultLogger)(grafanaCtx(), settings)
-	require.NoError(t, err)
-	ds, ok := instance.(kerberosDS)
-	require.True(t, ok, "instance does not implement kerberosDS")
-	if d, ok := instance.(interface{ Dispose() }); ok {
-		t.Cleanup(d.Dispose)
-	}
-	return ds
+	return harness.NewDatasource(t, settings, 1000000)
 }
 
-func checkHealth(t *testing.T, ds kerberosDS) *backend.CheckHealthResult {
+func checkHealth(t *testing.T, ds harness.Datasource) *backend.CheckHealthResult {
 	t.Helper()
 	// CheckHealth reads User.Role without a nil check.
-	res, err := ds.CheckHealth(grafanaCtx(), &backend.CheckHealthRequest{
+	res, err := ds.CheckHealth(harness.GrafanaConfigContext(t.Context(), 1000000), &backend.CheckHealthRequest{
 		PluginContext: backend.PluginContext{User: &backend.User{Role: "Admin"}},
 	})
 	require.NoError(t, err)
 	return res
 }
 
-func queryLogin(t *testing.T, ds kerberosDS) (login, scheme string) {
+func queryLogin(t *testing.T, ds harness.Datasource) (login, scheme string) {
 	t.Helper()
 	q, err := json.Marshal(map[string]any{
 		"rawSql": "SELECT SUSER_SNAME() AS login, auth_scheme FROM sys.dm_exec_connections WHERE session_id = @@SPID",
@@ -92,7 +67,7 @@ func queryLogin(t *testing.T, ds kerberosDS) (login, scheme string) {
 	})
 	require.NoError(t, err)
 
-	resp, err := ds.QueryData(grafanaCtx(), &backend.QueryDataRequest{
+	resp, err := ds.QueryData(harness.GrafanaConfigContext(t.Context(), 1000000), &backend.QueryDataRequest{
 		PluginContext: backend.PluginContext{User: &backend.User{Role: "Admin"}},
 		Queries:       []backend.DataQuery{{RefID: "A", JSON: q, TimeRange: backend.TimeRange{From: time.Now().Add(-time.Hour), To: time.Now()}}},
 	})

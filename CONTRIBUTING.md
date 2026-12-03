@@ -67,7 +67,7 @@ npm run server
 The Kerberos tests run against a container lab with two Active Directory forests, SQL Server, and an MIT KDC:
 
 ```shell
-docker compose -f tests/integration/kerberos/compose.yaml --profile test run --build --rm test go test -tags integration ./tests/integration/...
+docker compose -f tests/integration/kerberos/compose.yaml --profile test run --build --rm test go test -tags integration,kerberos ./tests/integration/kerberos/...
 ```
 
 To browse the lab in Grafana, build the plugin (`npm run build` and `mage -v`) and run:
