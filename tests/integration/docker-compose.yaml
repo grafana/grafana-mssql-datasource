@@ -1,0 +1,37 @@
+name: mssql-integration
+
+x-server: &server
+  platform: linux/amd64
+  environment:
+    ACCEPT_EULA: "Y"
+    MSSQL_PID: Developer
+    MSSQL_MEMORY_LIMIT_MB: "2048"
+    MSSQL_SA_PASSWORD: Grafana-Test-1
+  volumes:
+    - ./healthcheck.sh:/healthcheck.sh:ro
+  healthcheck:
+    test: ["CMD", "/bin/sh", "/healthcheck.sh"]
+    interval: 2s
+    retries: 120
+
+services:
+  mssql-2017:
+    <<: *server
+    image: mcr.microsoft.com/mssql/server:2017-latest@sha256:5f6fd78f8752390dbd3584b91dee463f1f4b2b30beef9af3fd35753d32940c52
+    ports:
+      - "127.0.0.1:35617:1433"
+  mssql-2019:
+    <<: *server
+    image: mcr.microsoft.com/mssql/server:2019-latest@sha256:debdc21628cddd1a4433371c601c8dee9bad3533ae8b18fe9dc8c5596368b10d
+    ports:
+      - "127.0.0.1:35619:1433"
+  mssql-2022:
+    <<: *server
+    image: mcr.microsoft.com/mssql/server:2022-latest@sha256:4525e3efac9f3e241cb003bb2ff2a82818b502f37e12049d788b1a9fa7e13b7f
+    ports:
+      - "127.0.0.1:35622:1433"
+  mssql-2025:
+    <<: *server
+    image: mcr.microsoft.com/mssql/server:2025-latest@sha256:05644dad1266ca3d445d1e8f6d2ebb9a6a03df9a39376e0f7b48917356dca9d9
+    ports:
+      - "127.0.0.1:35625:1433"
