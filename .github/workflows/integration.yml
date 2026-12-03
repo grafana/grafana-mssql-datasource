@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+      - name: Vet the integration tests
+        run: go vet -tags integration,kerberos ./tests/integration/...
       - name: Start the servers
         run: docker compose -f tests/integration/docker-compose.yaml up -d --wait --wait-timeout 300 --quiet-pull
       - name: Run the integration tests
