@@ -20,7 +20,7 @@ func requireLab(t *testing.T) {
 	t.Helper()
 	conn, err := net.DialTimeout("tcp", labAddress, 5*time.Second)
 	if err != nil {
-		t.Fatalf("Kerberos lab not reachable at %s: %v\nRun the tests inside the lab with:\ndocker compose -f tests/integration/kerberos/compose.yaml --profile test run --rm test go test -tags integration,kerberos ./tests/integration/kerberos/...", labAddress, err)
+		t.Fatalf("Kerberos lab not reachable at %s: %v\nRun the tests inside the lab with:\ndocker compose -f tests/integration/kerberos/compose.yaml --profile test run --build --rm test go test -tags integration,kerberos ./tests/integration/kerberos/...", labAddress, err)
 	}
 	_ = conn.Close()
 }
