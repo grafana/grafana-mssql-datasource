@@ -18,10 +18,11 @@ import (
 	"github.com/grafana/grafana-mssql-datasource/pkg/mssql/utils"
 )
 
-// odbcNeedsEscape returns true if the value contains semicolon or closing brace,
-// which would break connection string parsing (semicolon is the key=value delimiter).
+// odbcNeedsEscape returns true if the value contains semicolon, closing brace or
+// double quote, which would break connection string parsing (semicolon is the
+// key=value delimiter and a double quote opens a quoted value).
 func odbcNeedsEscape(s string) bool {
-	return strings.ContainsAny(s, ";}") || s != strings.TrimSpace(s)
+	return strings.ContainsAny(s, `;}"`) || s != strings.TrimSpace(s)
 }
 
 // escapeOdbcValue wraps a connection string value in ODBC braces so that semicolons
