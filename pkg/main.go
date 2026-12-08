@@ -1,3 +1,7 @@
+// Some SQL Server instances present certificates with a negative serial number,
+// which Go >= 1.23 rejects by default.
+//go:debug x509negativeserial=1
+
 package main
 
 import (
