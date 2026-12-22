@@ -1,5 +1,28 @@
 # Changelog
 
+## 13.1.0
+
+- Add a strict encryption option for TDS 8.0 servers ([#120](https://github.com/grafana/grafana-mssql-datasource/pull/120))
+- Fix a security vulnerability in fast-uri ([#127](https://github.com/grafana/grafana-mssql-datasource/pull/127))
+- Update frontend dependencies ([#116](https://github.com/grafana/grafana-mssql-datasource/pull/116))
+
+## 13.0.11
+
+- Report health check failures caused by the data source (unreachable host, refused connection, bad credentials or connection settings) as downstream errors instead of plugin errors, so they no longer trigger plugin error-rate alerts ([#124](https://github.com/grafana/grafana-mssql-datasource/pull/124))
+- Fix a crash when running a health check without a user
+- Update `grafana-plugin-sdk-go` to v0.301.0
+- Update `go-mssqldb` to v1.12.0
+- Security: update `golang.org/x/crypto` to v0.59.0 and the `glob` dependency to v14
+
+## 13.0.10
+
+- Fix a connection freeze between Grafana and the plugin under heavy query load by updating google.golang.org/grpc to v1.85.0 ([grpc/grpc-go#9330](https://github.com/grpc/grpc-go/issues/9330))
+- Update frontend dependencies and @grafana/* packages to 13.3.0
+
+## 13.0.9
+
+- Bump backend dependency
+
 ## 13.0.8
 
 - Update Go to 1.27.3
