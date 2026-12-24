@@ -707,6 +707,19 @@ func TestGenerateConnectionString(t *testing.T) {
 			expConnStr: "odbc:server=localhost;database=database;user id={myuser};password={StrongPass;123};",
 		},
 		{
+			desc: "Password with double quote (ODBC escaping)",
+			dataSource: DataSourceInfo{
+				URL:      "localhost",
+				Database: "database",
+				User:     "myuser",
+				DecryptedSecureJSONData: map[string]string{
+					"password": `Pa"ss123`,
+				},
+				JsonData: JsonData{},
+			},
+			expConnStr: `odbc:server=localhost;database=database;user id={myuser};password={Pa"ss123};`,
+		},
+		{
 			desc: "Encrypt strict",
 			dataSource: DataSourceInfo{
 				URL:      "localhost",
