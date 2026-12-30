@@ -5,8 +5,15 @@ process.env.TZ = 'Pacific/Easter'; // UTC-06:00 or UTC-05:00 depending on daylig
 
 const { grafanaESModules, nodeModulesToTransform } = require('./.config/jest/utils');
 
+const baseConfig = require('./.config/jest.config');
+
 module.exports = {
-  ...require('./.config/jest.config'),
+  ...baseConfig,
+  transform: {
+    ...baseConfig.transform,
+    // Allowlisted dependencies such as D3 now ship .mjs entry points.
+    '^.+\\.mjs$': baseConfig.transform['^.+\\.(t|j)sx?$'],
+  },
   // ESM-only packages pulled in by @grafana/* 13.3
   transformIgnorePatterns: [
     nodeModulesToTransform([...grafanaESModules, '@react-hookz/web', '@ver0/deep-equal', '@marcbachmann/cel-js']),
